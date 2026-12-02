@@ -10,7 +10,7 @@ from numpy.linalg import inv
 from scipy.sparse.linalg import eigsh
 from scipy.sparse import diags
 from scipy.linalg import eigh
-from numba import njit
+#from numba import njit
 import matplotlib.pyplot as plt
 import time
 
@@ -153,7 +153,7 @@ def makeMasse(type2Boite, x, constante):
 
 
 #================Numba version + Sparse Matrix================
-@njit 
+#@njit 
 def makeSparseHamiltonien(V, masses, N, pas, bdd = False) :
     """
     Renvoie des listes qui représentes les diagonales de la matrice du hamiltonien, utilisation de numba pour accélérer le calcul
@@ -859,7 +859,7 @@ dist = np.abs(np.subtract.outer(x, x))
 V_coul = -e2_eps / np.sqrt(dist**2 + a_coulomb**2)   
 
 
-"""
+
 t0_n = time.time()
 
 F_vals, energiesHart, energiesCI, overlapHart, overlapCI = applyField(
@@ -903,8 +903,8 @@ plt.ylabel("Recouvrement de l'exciton")
 plt.legend()
 plt.grid(True, alpha=0.3)
 plt.show()
-"""
 
+"""
 Vstark_e  = makePotentiel("stark", x, 0)
 Vstark_h  = makePotentiel("stark", x, 0)
 gap = makeGap(x, [gap_in])
@@ -915,7 +915,7 @@ Vh = V_boite + Vstark_h
 
 t0_n = time.time()
 
-energiesCI, F_vals = generalApplyField(x, 0, 6, 1200, Ve, Vh, m_e, m_h, energyLVL = 7)
+energiesCI, F_vals = generalApplyField(x, 0, 6, 600, Ve, Vh, m_e, m_h, energyLVL = 4)
 
 t1_n = time.time()
 
@@ -930,7 +930,7 @@ plt.xlabel("Champ électrique F")
 plt.ylabel("Énergie totale de l'exciton (meV)")
 plt.grid(True, alpha=0.3)
 plt.show()
-
+"""
 """
 print(t1_n - t0_n)
 

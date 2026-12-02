@@ -22,7 +22,6 @@ from numpy.linalg import inv
 from scipy.sparse.linalg import eigsh
 from scipy.sparse import diags
 from scipy.linalg import eigh
-from numba import njit
 import matplotlib.pyplot as plt
 from matplotlib import cm
 import time
@@ -53,6 +52,11 @@ geometrie_puits = [
     (6, 6, 8, 8, -200),   # Puits droit : centre x=6, longueur = 8, largeur 8, prof -200
     (-14, 14, 10, 4, -200)
 ]
+
+geometrie_puits = [
+    (0, 0, 40, 40, -800), # Puits gauche : centre x=-6, longueur = 6,largeur 6, prof -200
+]
+
 
 toler = 1e-4
 #---------------Faiseur de Potentiel-----------------
@@ -347,6 +351,37 @@ for i in range(numLVL):
     ax.set_aspect('equal')
 
 
+  
+plt.figure(figsize=(10, 8))
+
+# Coupe 1D du potentiel au centre (y=0) pour le contexte
+V_1D = V_2D[N_y // 2, :]
+plt.plot(x, V_1D, color='black', linewidth=2)
+
+# Facteur multiplicatif pour rendre les ondes bien visibles par rapport à l'échelle d'énergie (en meV)
+facteur_echelle = 10000.0 
+
+for i in range(numLVL):
+    # Intégration sur l'axe Y pour que les états asymétriques (comme le 3ème) apparaissent
+    densite_2D = np.abs(wavefunc[:, i].reshape((N_y, N_x)))**2
+    densite_1D = np.sum(densite_2D, axis=0) * pas_y
+    
+    # On la multiplie par le facteur d'échelle et on la décale de son énergie
+    courbe_surelevee = (densite_1D * facteur_echelle) + listEnergies[i] + 800
+    
+    p = plt.plot(x, courbe_surelevee, label=f"État {i} (E={listEnergies[i]:.1f} meV)", linewidth = 4)
+    
+    # Ligne de base (niveau d'énergie) pour chaque état
+    plt.axhline(listEnergies[i] + 800, color=p[0].get_color(), linestyle=':', alpha=0.5)
+
+plt.title("Coupe 1D des densités de probabilité sur leurs niveaux d'énergie")
+plt.xlabel("Position x (nm)")
+plt.ylabel("Énergie (meV)")
+
+plt.ylim(0, 10)
+plt.legend(loc="upper right")
+plt.show()
+
 lvl_3D = 5
 
 fig.colorbar(im, ax=axes.ravel().tolist(), label="Densité de probabilité |Psi|^2")
@@ -369,11 +404,6 @@ surf = ax.plot_surface(X, Y, psi_2D, linewidth=0, cmap = cm.viridis, antialiased
 fig.colorbar(surf, shrink=0.5, aspect=5)
 
 plt.show()
-
-
-
-
-
 
 
 
@@ -419,7 +449,7 @@ for i in range(numLVL):
     ax.set_aspect('equal')
 
 
-lvl_3D = 5
+lvl_3D = 3
 
 fig.colorbar(im, ax=axes.ravel().tolist(), label="Densité de probabilité |Psi|^2")
 
