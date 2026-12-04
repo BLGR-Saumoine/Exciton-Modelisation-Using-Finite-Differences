@@ -116,6 +116,19 @@ class Hamiltonien3D():
         C = c.reshape(len(idx), len(self.baseZ.k)) # indice a = n*N_z + k
         return self.base.phi[idx].T @ C @ self.baseZ.chi
 
+    def getNoeuds(self, i, seuil=2e-2):
+        # Compte les changements de signe de l'état i : le long de r (à z fixé) et le long de z (à r fixé)
+        psi = self.getPsi(i)
+        i_z = np.argmax(np.sum(psi ** 2, axis=0))  # z où l'état est le plus présent
+        i_r = np.argmax(np.abs(psi[:, i_z]))  # r où l'état est le plus présent, à ce z
+
+        noeuds = []
+        for ligne in (psi[:, i_z], psi[i_r, :]):
+            ligne = ligne[
+                np.abs(ligne) > seuil * np.max(np.abs(ligne))]  # on ignore les petites oscillations des queues
+            noeuds.append(int(np.sum(np.sign(ligne[1:]) != np.sign(ligne[:-1]))))
+        return noeuds[0], noeuds[1]
+
     def plot(self, E_max=0, density=False, coupe=True, dessus=True, iso=False, seulement_cos=True,
             n_r_plot=200, n_z_plot=150, n_cart=201, n_iso=40, niveau_iso=0.3, n_iso_max=8):
         """
